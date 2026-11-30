@@ -55,6 +55,7 @@ jobs:
 
       - name: Turn it into Meridian
         run: |
+          sudo apt-get update -q
           sudo apt-get install -y -q python3-pil
           bash prepare.sh /mnt/meridian/src
 
