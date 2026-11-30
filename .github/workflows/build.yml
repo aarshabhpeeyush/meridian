@@ -94,8 +94,17 @@ jobs:
           path: /mnt/meridian/out/*
           retention-days: 14
 
+      - name: What the machine looked like at the end
+        # If the build stops early, this shows whether memory, disk or the system killed something.
+        if: always()
+        run: |
+          free -h
+          df -h /
+          sudo dmesg -T 2>/dev/null | grep -iE "killed process|out of memory|oom" | tail -20 || true
+          uptime
+
       - name: Keep the build log if something broke
-        if: failure()
+        if: failure() || cancelled()
         uses: actions/upload-artifact@v4
         with:
           name: meridian-logs
