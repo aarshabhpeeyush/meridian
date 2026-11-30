@@ -82,7 +82,17 @@ jobs:
       - name: Build
         working-directory: /mnt/meridian/src
         # Lower priority, so GitHub's own runner program never gets starved and drops the job.
-        run: nice -n 10 ./mach build
+        # A watcher prints memory and the hungriest processes every minute, so if the job is
+        # stopped again the log shows what the machine looked like just before.
+        run: |
+          (while sleep 60; do
+             echo "::group::watch $(date -u +%T)"
+             free -m | sed -n 2,3p
+             ps -eo rss,comm --sort=-rss | head -6
+             sudo dmesg -T 2>/dev/null | grep -iE "killed process|out of memory" | tail -3
+             echo "::endgroup::"
+           done) &
+          nice -n 10 ./mach build
 
       - name: Package
         working-directory: /mnt/meridian/src
