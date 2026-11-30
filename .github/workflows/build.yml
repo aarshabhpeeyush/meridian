@@ -32,6 +32,13 @@ jobs:
 
       - name: Workspace and swap on the big drive
         run: |
+          # Ubuntu's memory watchdog (systemd-oomd) kills the whole runner as soon as memory pressure
+          # gets high, which a Firefox build always causes. The job then just says "The operation was
+          # canceled" and even always() steps can't run. The kernel's own out-of-memory handling stays on.
+          echo "systemd-oomd was: $(systemctl is-active systemd-oomd 2>/dev/null || true)"
+          sudo systemctl stop systemd-oomd.socket systemd-oomd.service 2>/dev/null || true
+          sudo systemctl mask systemd-oomd.socket systemd-oomd.service 2>/dev/null || true
+          echo "systemd-oomd now: $(systemctl is-active systemd-oomd 2>/dev/null || true)"
           sudo mkdir -p /mnt/meridian /mnt/mozbuild
           sudo chown -R "$USER" /mnt/meridian /mnt/mozbuild
           # Firefox's biggest compile steps need far more than the runner's 7.7 GB of memory.
