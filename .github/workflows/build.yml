@@ -41,10 +41,10 @@ jobs:
           echo "systemd-oomd now: $(systemctl is-active systemd-oomd 2>/dev/null || true)"
           sudo mkdir -p /mnt/meridian /mnt/mozbuild
           sudo chown -R "$USER" /mnt/meridian /mnt/mozbuild
-          # Firefox's biggest compile steps need far more than the runner's 7.7 GB of memory.
-          # 8 GB of swap was too little (the runner froze); with only one disk, 16 GB is the most
-          # that still leaves the build enough space.
-          if mountpoint -q /mnt; then swap=24G; else swap=16G; fi
+          # Firefox's biggest compile step (linking its main Rust library with full optimisation)
+          # needs about 29 GB on its own. With 16 GB of swap, memory ran out and GitHub shut the
+          # runner down ("The operation was canceled"). The public runner's 145 GB disk has room for 32 GB.
+          swap=32G
           echo "Swap: $swap"
           sudo fallocate -l "$swap" /mnt/swapfile
           sudo chmod 600 /mnt/swapfile
