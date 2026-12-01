@@ -67,6 +67,8 @@ jobs:
           bash prepare.sh /mnt/meridian/src
 
       - uses: mozilla-actions/sccache-action@v0.0.9
+        # Its clean-up step only prints cache statistics; if that hiccups, the build still counts.
+        continue-on-error: true
 
       - name: Get build tools
         working-directory: /mnt/meridian/src
